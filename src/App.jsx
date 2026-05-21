@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import confetti from "canvas-confetti";
-import { ChevronDown, ChevronUp } from "lucide-react";
 import TopBar from "./components/TopBar";
 import BetControls from "./components/BetControls";
 import ActionPanel from "./components/ActionPanel";
@@ -47,8 +46,6 @@ export default function App() {
   );
   const [isMuted, setIsMuted] = useState(() => getStoredMuted());
   const [isStatsModalOpen, setIsStatsModalOpen] = useState(false);
-  const [isTopInfoOpen, setIsTopInfoOpen] = useState(true);
-  const [isControlWindowOpen, setIsControlWindowOpen] = useState(true);
   const { play, unlockAudio } = useGameAudio(isMuted);
   const { theme, setTheme, themeOptions } = useTheme();
   const [difficulty, setDifficulty] = useState(() => getStoredDifficulty());
@@ -249,94 +246,63 @@ export default function App() {
   );
 
   return (
-    <div className="app-shell flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--page-bg)] text-[var(--page-text)] lg:flex-row">
+    <div className="app-shell min-h-[100dvh] w-full overflow-hidden bg-[var(--page-bg)] text-[var(--page-text)]">
       <div className="pointer-events-none fixed inset-0" style={{ background: "var(--page-gradient)" }} aria-hidden="true" />
       <div className="neo-noise-overlay pointer-events-none fixed inset-0" aria-hidden="true" />
 
-      <div className="flex min-h-0 flex-1 flex-col">
-        <section className="shrink-0 border-b-2 border-black bg-[var(--page-bg)] px-2 py-1 sm:px-3 sm:py-1.5" aria-label="Table information">
-          <button
-            type="button"
-            onClick={() => setIsTopInfoOpen((prev) => !prev)}
-            className="surface-stat flex w-full items-center justify-between border-2 border-black px-2 py-1 text-left"
-            aria-expanded={isTopInfoOpen}
-            aria-controls="top-info-panel"
-          >
-            <span className="text-[0.65rem] font-black uppercase tracking-[0.08em] text-[var(--panel-text)]">TABLE INFO</span>
-            {isTopInfoOpen ? <ChevronUp className="h-3.5 w-3.5 text-[var(--panel-text)]" /> : <ChevronDown className="h-3.5 w-3.5 text-[var(--panel-text)]" />}
-          </button>
+      <div className="relative z-10 flex min-h-[100dvh] flex-col">
+        <header className="app-header" aria-label="Table information">
+          <TopBar
+            bankroll={state.bankroll}
+            opponentBankroll={state.opponentBankroll}
+            buyInAmount={state.buyInAmount}
+            onReset={resetGame}
+            theme={theme}
+            onThemeChange={setTheme}
+            themeOptions={themeOptions}
+            difficulty={difficulty}
+            onDifficultyChange={setDifficulty}
+            isMuted={isMuted}
+            onToggleMute={toggleMute}
+            onOpenStats={() => {
+              unlockAudio();
+              setIsStatsModalOpen(true);
+            }}
+          />
+        </header>
 
-          {isTopInfoOpen && (
-            <div id="top-info-panel" className="mt-1 px-0.5">
-              <TopBar
-                bankroll={state.bankroll}
-                opponentBankroll={state.opponentBankroll}
-                buyInAmount={state.buyInAmount}
-                onReset={resetGame}
-                theme={theme}
-                onThemeChange={setTheme}
-                themeOptions={themeOptions}
-                difficulty={difficulty}
-                onDifficultyChange={setDifficulty}
-                isMuted={isMuted}
-                onToggleMute={toggleMute}
-                onOpenStats={() => {
-                  unlockAudio();
-                  setIsStatsModalOpen(true);
-                }}
-              />
-            </div>
-          )}
-        </section>
+        <div className="game-layout">
+          <main className="poker-stage" aria-label="Texas Hold'em table">
+            <section className="poker-table" aria-label="River Room table">
+              <div className="table-glow" aria-hidden="true" />
+              <div className="seat-row seat-row-opponent">
+                <HandZone
+                  title="Opponent"
+                  total={state.opponentRevealed ? state.opponentBestHand || bestHandName([...state.opponentHand, ...state.communityCards]) : "Hidden"}
+                  hand={state.opponentHand}
+                  hiddenAll={!state.opponentRevealed}
+                  revealHidden={state.opponentRevealed}
+                />
+              </div>
 
-        <main className="relative flex min-h-0 flex-1 flex-col justify-between overflow-y-auto bg-[var(--table-bg)]" aria-label="Texas Hold'em table">
-          <div className="shrink-0 px-1.5 py-1.5 sm:px-2 sm:py-2">
-            <div className="table-surface-shell mx-auto w-full max-w-2xl">
-              <HandZone
-                title="Opponent"
-                total={state.opponentRevealed ? state.opponentBestHand || bestHandName([...state.opponentHand, ...state.communityCards]) : "Hidden"}
-                hand={state.opponentHand}
-                hiddenAll={!state.opponentRevealed}
-                revealHidden={state.opponentRevealed}
-              />
-            </div>
-          </div>
+              <div className="community-strip">
+                <HandZone title="Community" total={state.communityCards.length ? state.street.toUpperCase() : "--"} hand={state.communityCards} meta={tableMeta} />
+              </div>
 
-          <div className="px-1.5 py-1.5 sm:px-2 sm:py-2">
-            <div className="table-surface-shell mx-auto w-full max-w-2xl">
-              <HandZone title="Community" total={state.communityCards.length ? state.street.toUpperCase() : "--"} hand={state.communityCards} meta={tableMeta} />
-            </div>
-          </div>
+              <div className="seat-row seat-row-player">
+                <MotionDiv
+                  key={state.roundId}
+                  initial={reduceMotion ? false : { scale: 0.985, opacity: 0.9 }}
+                  animate={reduceMotion ? { scale: 1, opacity: 1 } : { scale: [0.99, 1.015, 1], opacity: [0.9, 1, 1] }}
+                  transition={{ duration: reduceMotion ? 0 : 0.22, ease: "easeOut" }}
+                >
+                  <HandZone title="You" total={state.playerBestHand || playerMadeHand} hand={state.playerHand} />
+                </MotionDiv>
+              </div>
+            </section>
+          </main>
 
-          <div className="shrink-0 px-1.5 py-1.5 sm:px-2 sm:py-2">
-            <div className="table-surface-shell mx-auto w-full max-w-2xl">
-              <MotionDiv
-                key={state.roundId}
-                initial={reduceMotion ? false : { scale: 0.985, opacity: 0.9 }}
-                animate={reduceMotion ? { scale: 1, opacity: 1 } : { scale: [0.99, 1.015, 1], opacity: [0.9, 1, 1] }}
-                transition={{ duration: reduceMotion ? 0 : 0.22, ease: "easeOut" }}
-              >
-                <HandZone title="You" total={state.playerBestHand || playerMadeHand} hand={state.playerHand} />
-              </MotionDiv>
-            </div>
-          </div>
-        </main>
-      </div>
-
-      <aside className="z-50 flex shrink-0 flex-col border-t-2 border-black bg-[var(--page-bg)] px-2 py-1 sm:px-3 sm:py-1.5 lg:h-full lg:w-96 lg:border-l lg:border-t-0" aria-label="Game controls">
-        <button
-          type="button"
-          onClick={() => setIsControlWindowOpen((prev) => !prev)}
-          className="surface-stat flex w-full items-center justify-between border-2 border-black px-2 py-1 text-left"
-          aria-expanded={isControlWindowOpen}
-          aria-controls="control-window-panel"
-        >
-          <span className="text-[0.65rem] font-black uppercase tracking-[0.08em] text-[var(--panel-text)]">BUY-IN + TABLE ACTIONS</span>
-          {isControlWindowOpen ? <ChevronUp className="h-3.5 w-3.5 text-[var(--panel-text)]" /> : <ChevronDown className="h-3.5 w-3.5 text-[var(--panel-text)]" />}
-        </button>
-
-        {isControlWindowOpen && (
-          <div id="control-window-panel" className="control-rail mt-1 flex w-full flex-col gap-1.5 px-0.5 lg:flex-1 lg:overflow-y-auto">
+          <aside className="control-sidebar" aria-label="Game controls">
             <BetControls
               amount={state.buyInAmount}
               chipValues={CHIP_VALUES}
@@ -364,9 +330,9 @@ export default function App() {
               toCall={playerToCall}
               compact
             />
-          </div>
-        )}
-      </aside>
+          </aside>
+        </div>
+      </div>
 
       <StatsModal
         isOpen={isStatsModalOpen}

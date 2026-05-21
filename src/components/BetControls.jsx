@@ -15,19 +15,19 @@ export default function BetControls({
 }) {
   return (
     <div
-      className={`control-cluster p-1 text-[var(--panel-text)] transition-opacity duration-200 sm:p-2 ${
+      className={`control-cluster text-[var(--panel-text)] transition-opacity duration-200 ${
         disabled ? "pointer-events-none opacity-55" : ""
       }`}
       aria-disabled={disabled || undefined}
     >
-      <div className={`mb-3 font-black uppercase tracking-[0.07em] ${compact ? "text-xs sm:mb-3" : "text-sm sm:mb-4"}`}>
+      <div className={`control-title ${compact ? "text-xs sm:mb-3" : "text-sm sm:mb-4"}`}>
         Bet Controls
       </div>
 
-      <div className={`mb-3 grid items-center gap-2 ${compact ? "grid-cols-[44px_1fr_44px] sm:mb-3 sm:grid-cols-[48px_1fr_48px]" : "grid-cols-[56px_1fr_56px] sm:mb-4 sm:grid-cols-[60px_1fr_60px] sm:gap-2.5"}`}>
+      <div className={`bet-stepper ${compact ? "grid-cols-[44px_1fr_44px] sm:mb-3 sm:grid-cols-[48px_1fr_48px]" : "grid-cols-[56px_1fr_56px] sm:mb-4 sm:grid-cols-[60px_1fr_60px] sm:gap-2.5"}`}>
         <UIButton
           onClick={onDecreaseBet}
-          className={`${compact ? "h-10 w-10 sm:h-11 sm:w-11 border-2" : "h-12 w-12 sm:h-14 sm:w-14"} bg-[var(--bet-adjust-bg)] p-0 text-[var(--panel-text)] shadow-[4px_4px_0_#000]`}
+          className={`${compact ? "h-10 w-10 sm:h-11 sm:w-11" : "h-12 w-12 sm:h-14 sm:w-14"} stepper-button p-0`}
           aria-label="Decrease bet"
           disabled={disabled}
         >
@@ -43,7 +43,7 @@ export default function BetControls({
 
         <UIButton
           onClick={onIncreaseBet}
-          className={`${compact ? "h-10 w-10 sm:h-11 sm:w-11 border-2" : "h-12 w-12 sm:h-14 sm:w-14"} bg-[var(--bet-adjust-bg)] p-0 text-[var(--panel-text)] shadow-[4px_4px_0_#000]`}
+          className={`${compact ? "h-10 w-10 sm:h-11 sm:w-11" : "h-12 w-12 sm:h-14 sm:w-14"} stepper-button p-0`}
           aria-label="Increase bet"
           disabled={disabled}
         >
@@ -51,7 +51,7 @@ export default function BetControls({
         </UIButton>
       </div>
 
-      <div className="flex flex-wrap justify-center gap-2.5 pt-0.5">
+      <div className="chip-rack">
         {chipValues.map((value) => (
           <Chip
             key={value}

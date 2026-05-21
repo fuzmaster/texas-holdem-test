@@ -59,9 +59,9 @@ export default function CardFace({ card, hidden = false, reveal = false, index =
             animate={reduceMotion ? { rotateY: 0, opacity: 1 } : { rotateY: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { rotateY: 90, opacity: 0 }}
             transition={{ duration: reduceMotion ? 0 : 0.13 }}
-            className="absolute inset-0 border-4 border-black bg-[var(--card-back-bg)]"
+            className="absolute inset-0 rounded-xl border border-white/70 bg-[var(--card-back-bg)] shadow-[0_12px_22px_rgba(0,0,0,0.24)]"
           >
-            <div className="absolute inset-2 border-2 border-black bg-[var(--card-back-inner-bg)]" />
+            <div className="absolute inset-2 rounded-lg border border-black/10 bg-[var(--card-back-inner-bg)]" />
             <div className="absolute inset-0 flex items-center justify-center text-3xl font-black text-[var(--card-back-text)]" aria-hidden="true">?</div>
           </MotionDiv>
         ) : (
@@ -70,7 +70,7 @@ export default function CardFace({ card, hidden = false, reveal = false, index =
             initial={reduceMotion ? false : { rotateY: 90, opacity: 0 }}
             animate={{ rotateY: 0, opacity: 1 }}
             transition={{ duration: reduceMotion ? 0 : 0.13 }}
-            className="absolute inset-0 border-4 border-black bg-[var(--card-front-bg)] text-[var(--card-front-text)] shadow-[6px_6px_0_#000]"
+            className="absolute inset-0 rounded-xl border border-black/10 bg-[var(--card-front-bg)] text-[var(--card-front-text)] shadow-[0_14px_24px_rgba(0,0,0,0.24)]"
           >
             <div className={`absolute left-1.5 top-1.5 flex flex-col leading-none ${suitClass}`}>
               <span className="font-black leading-none" style={{ fontSize: "var(--card-rank-size)" }} aria-hidden="true">{card.rank}</span>

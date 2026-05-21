@@ -22,8 +22,7 @@ function HandGroup({
 
   return (
     <div
-      className={`w-full min-w-0 rounded border-4 p-2 sm:p-3 ${isActive ? "border-[var(--accent)] bg-black/10" : "border-black/30"}`}
-      style={{ boxShadow: isActive ? "0 0 0 2px var(--accent)" : "none" }}
+      className={`hand-group w-full min-w-0 ${isActive ? "is-active" : ""}`}
       aria-current={isActive ? "true" : undefined}
     >
       {label ? (
@@ -33,7 +32,7 @@ function HandGroup({
         </div>
       ) : null}
       <div
-        className="flex min-w-0 flex-nowrap items-start justify-center overflow-hidden"
+        className="card-row flex min-w-0 flex-nowrap items-start justify-center overflow-hidden"
         style={{ minHeight: "var(--card-h)", gap: "var(--card-gap)", ...rowStyle }}
       >
         <AnimatePresence initial={false}>
@@ -48,7 +47,7 @@ function HandGroup({
           ))}
         </AnimatePresence>
         {cards.length === 0 ? (
-          <div className="flex w-full items-center justify-center py-4 text-sm font-semibold text-[var(--hand-empty)]">Waiting for deal</div>
+          <div className="empty-hand">Waiting for deal</div>
         ) : null}
       </div>
     </div>
@@ -72,8 +71,8 @@ export default function HandZone({
   const isSplitView = resolvedHands.length > 1;
 
   return (
-    <section className="mx-auto w-full max-w-[44rem] px-2 py-3 sm:px-3 sm:py-4" aria-label={`${title} hand`}>
-      <div className="mb-2 flex items-start justify-between gap-3">
+    <section className="hand-zone mx-auto w-full" aria-label={`${title} hand`}>
+      <div className="hand-zone-header">
         <div className="min-w-0">
           <div className="text-xs font-black uppercase tracking-[0.08em] text-[var(--hand-title)]">{title}</div>
           <div className="numeric-tabular text-3xl font-black leading-none text-[var(--hand-total)] sm:text-4xl">{total}</div>
